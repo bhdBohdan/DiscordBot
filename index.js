@@ -1,16 +1,8 @@
-const fs = require("node:fs");
-const path = require("node:path");
 const eventHandler = require("./handlers/eventHandler");
 const commandHandler = require("./handlers/commandHandler");
-const { PresenceUpdateStatus } = require("discord.js");
+require("discord.js");
 
-const {
-  Client,
-  Collection,
-  Events,
-  GatewayIntentBits,
-  MessageFlags,
-} = require("discord.js");
+const { Client, Collection, GatewayIntentBits } = require("discord.js");
 
 const env = require("dotenv");
 

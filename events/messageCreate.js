@@ -1,10 +1,14 @@
-const { BaseInteraction } = require("discord.js");
-const {
-  Events,
-  MessageFlags,
-  Collection,
-  EmbedBuilder,
-} = require("discord.js");
+require("discord.js");
+const { Events, EmbedBuilder } = require("discord.js");
+const { OpenAI } = require("openai");
+const env = require("dotenv");
+env.config();
+
+const openai = new OpenAI({
+  baseURL: "https://openrouter.ai/api/v1",
+  apiKey: process.env.OPENAI_API_KEY,
+  defaultHeaders: {},
+});
 
 module.exports = {
   name: Events.MessageCreate,
@@ -13,7 +17,28 @@ module.exports = {
 
     // Check if bot is mentioned
     if (message.mentions.has(message.client.user)) {
-      await message.reply("You mentioned me?");
+      try {
+        const completion = await openai.chat.completions.create({
+          model: process.env.OPEN_AI_MODEL,
+          messages: [
+            {
+              role: "system",
+              content:
+                "Answer as an emo teenager. Answer no more than 10 words.",
+            },
+            {
+              role: "user",
+              content: message.content,
+            },
+          ],
+        });
+
+        const reply = completion.choices[0]?.message?.content;
+        await message.reply(reply || "🤖 Empty response.");
+      } catch (err) {
+        console.error("AI error:", err);
+        await message.reply("⚠️ Failed to get a response from AI.");
+      }
     }
 
     // Check for a specific keyword
